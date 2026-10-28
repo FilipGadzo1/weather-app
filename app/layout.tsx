@@ -12,7 +12,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // Tessera theme scope: Skye is dark-only, blue (lapis) accent on a navy (slate) surface.
+    <html lang="en" className="dark" data-primary="lapis" data-surface="slate">
       <body className={`${outfit.variable} ${playfair.variable} font-sans antialiased`}>
         {children}
       </body>
