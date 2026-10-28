@@ -1,3 +1,4 @@
+import { Badge } from '@filipgadzo1/tessera'
 import { computeFeelScore } from '@/lib/weather/feel-score'
 
 interface FeelScoreBadgeProps {
@@ -13,9 +14,9 @@ export function FeelScoreBadge({ feelsLikeC, humidity, windSpeed }: FeelScoreBad
 
   return (
     <div className="mt-2 inline-flex items-center gap-2">
-      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${score.bgColor} ${score.color}`}>
+      <Badge className={`h-auto rounded-full px-2.5 py-1 font-semibold ${score.bgColor} ${score.color}`}>
         {score.label}
-      </span>
+      </Badge>
       <span className="text-white/60 text-xs">{score.tip}</span>
     </div>
   )

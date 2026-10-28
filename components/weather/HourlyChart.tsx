@@ -1,3 +1,4 @@
+import { Card, Skeleton } from '@filipgadzo1/tessera'
 import type { HourlyForecast, TemperatureUnit } from '@/types/weather'
 import { toDisplayTemp } from '@/lib/store/weather-store'
 
@@ -15,7 +16,7 @@ const LINE_AREA_H = VIEW_H - PAD_TOP - BAR_AREA_H
 
 export function HourlyChart({ hours, unit }: HourlyChartProps) {
   if (hours.length < 24) {
-    return <div className="glass-card p-4 h-40 animate-pulse" />
+    return <Skeleton className="glass-card p-4 h-40" />
   }
 
   const temps = hours.map((h) => toDisplayTemp(h.temperature, unit))
@@ -52,7 +53,7 @@ export function HourlyChart({ hours, unit }: HourlyChartProps) {
   ]
 
   return (
-    <div className="glass-card p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+    <Card className="glass-card block p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
       <div className="flex items-start justify-between mb-4">
         <h2 className="text-white/70 text-sm font-medium uppercase tracking-wider">
           Next 24 Hours
@@ -162,6 +163,6 @@ export function HourlyChart({ hours, unit }: HourlyChartProps) {
           </text>
         ))}
       </svg>
-    </div>
+    </Card>
   )
 }

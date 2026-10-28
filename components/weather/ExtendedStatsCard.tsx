@@ -1,3 +1,4 @@
+import { Card } from '@filipgadzo1/tessera'
 import type { CurrentWeather, DailyForecast, TemperatureUnit } from '@/types/weather'
 import { toDisplayTemp } from '@/lib/store/weather-store'
 import { getPressureTrend } from '@/lib/weather/pressure-trend'
@@ -45,7 +46,7 @@ export function ExtendedStatsCard({ weather, unit, daily }: ExtendedStatsCardPro
                       null
 
   return (
-    <div className="glass-card p-6" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+    <Card className="glass-card block p-6" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
       <h2 className="text-white/70 text-sm font-medium uppercase tracking-wider mb-4">
         Atmosphere
       </h2>
@@ -57,6 +58,6 @@ export function ExtendedStatsCard({ weather, unit, daily }: ExtendedStatsCardPro
         </StatBlock>
         <StatBlock icon={<Eye size={16} className="text-white/50" />} label="Visibility" value={visibilityValue} />
       </div>
-    </div>
+    </Card>
   )
 }

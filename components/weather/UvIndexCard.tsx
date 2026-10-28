@@ -1,3 +1,4 @@
+import { Badge, Card } from '@filipgadzo1/tessera'
 import { getUvBand } from '@/lib/weather/uv-scale'
 
 interface UvIndexCardProps {
@@ -11,7 +12,7 @@ export function UvIndexCard({ uvIndex }: UvIndexCardProps) {
   const band = getUvBand(rounded)
 
   return (
-    <div className="glass-card p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+    <Card className="glass-card block p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
       <h2 className="text-white/70 text-sm font-medium uppercase tracking-wider mb-4">
         UV Index
       </h2>
@@ -20,14 +21,14 @@ export function UvIndexCard({ uvIndex }: UvIndexCardProps) {
           <span className={`text-5xl font-bold tabular-nums ${band.textClass}`}>
             {rounded}
           </span>
-          <span className={`inline-block mt-2 px-2 py-0.5 rounded-full text-xs ${band.bgClass} ${band.textClass}`}>
+          <Badge className={`mt-2 h-auto rounded-full px-2 py-0.5 font-normal ${band.bgClass} ${band.textClass}`}>
             {band.label}
-          </span>
+          </Badge>
         </div>
         <p className="text-white/80 text-sm leading-relaxed flex-1">
           {band.tip}
         </p>
       </div>
-    </div>
+    </Card>
   )
 }

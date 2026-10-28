@@ -1,3 +1,4 @@
+import { Card } from '@filipgadzo1/tessera'
 import type { AirQualityData } from '@/types/weather'
 import { getAqiCategory } from '@/lib/weather/aqi-scale'
 
@@ -11,7 +12,7 @@ export default function AirQualityCard({ data }: AirQualityCardProps) {
   const category = getAqiCategory(data.usAqi)
 
   return (
-    <div className="glass-card p-6" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+    <Card className="glass-card block p-6" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
       <h2 className="text-white/70 text-sm font-medium uppercase tracking-wider mb-4">
         Air Quality
       </h2>
@@ -53,6 +54,6 @@ export default function AirQualityCard({ data }: AirQualityCardProps) {
           <span className="text-white/40 text-xs">500</span>
         </div>
       </div>
-    </div>
+    </Card>
   )
 }

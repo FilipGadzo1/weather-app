@@ -1,3 +1,4 @@
+import { Badge } from '@filipgadzo1/tessera'
 import { getDewPointComfort } from '@/lib/weather/dew-point'
 
 interface DewPointBadgeProps {
@@ -8,8 +9,8 @@ export function DewPointBadge({ dewPointC }: DewPointBadgeProps) {
   if (dewPointC === null || !Number.isFinite(dewPointC)) return null
   const comfort = getDewPointComfort(dewPointC)
   return (
-    <span className={`mt-1 inline-block px-1.5 py-0.5 rounded text-xs ${comfort.bgColor} ${comfort.color}`}>
+    <Badge size="sm" className={`mt-1 h-auto rounded py-0.5 font-normal ${comfort.bgColor} ${comfort.color}`}>
       {comfort.label}
-    </span>
+    </Badge>
   )
 }

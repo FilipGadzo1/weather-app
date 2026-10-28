@@ -1,5 +1,6 @@
 'use client'
 
+import { Card } from '@filipgadzo1/tessera'
 import type { DailyForecast } from '@/types/weather'
 
 interface PrecipitationBarChartProps {
@@ -19,7 +20,7 @@ export function PrecipitationBarChart({ daily, timezone }: PrecipitationBarChart
   if (days.length === 0) return null
 
   return (
-    <div className="glass-card p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+    <Card className="glass-card block p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
       <h2 className="text-white/70 text-sm font-medium uppercase tracking-wider mb-4">
         Precipitation Outlook
       </h2>
@@ -46,6 +47,6 @@ export function PrecipitationBarChart({ daily, timezone }: PrecipitationBarChart
           )
         })}
       </div>
-    </div>
+    </Card>
   )
 }

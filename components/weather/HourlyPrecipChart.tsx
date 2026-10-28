@@ -1,3 +1,4 @@
+import { Card } from '@filipgadzo1/tessera'
 import type { HourlyForecast } from '@/types/weather'
 
 interface HourlyPrecipChartProps {
@@ -19,7 +20,7 @@ export function HourlyPrecipChart({ hours }: HourlyPrecipChartProps) {
   }
 
   return (
-    <div className="glass-card p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+    <Card className="glass-card block p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-white/70 text-sm font-medium uppercase tracking-wider">Precipitation</h2>
         <span className="text-white/40 text-xs">{totalMm.toFixed(1)}mm total · Peak {maxPrecip.toFixed(1)}mm/h</span>
@@ -42,6 +43,6 @@ export function HourlyPrecipChart({ hours }: HourlyPrecipChartProps) {
           )
         })}
       </div>
-    </div>
+    </Card>
   )
 }

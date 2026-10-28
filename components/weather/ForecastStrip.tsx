@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Card } from '@filipgadzo1/tessera'
 import type { DailyForecast, TemperatureUnit } from '@/types/weather'
 import { getWmoInfo } from '@/lib/weather/wmo-codes'
 import { toDisplayTemp } from '@/lib/store/weather-store'
@@ -80,7 +81,7 @@ export function ForecastStrip({ daily, unit }: ForecastStripProps) {
   }
 
   return (
-    <div className="glass-card p-4 md:p-6" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+    <Card className="glass-card block p-4 md:p-6" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
       <h2
         className="text-white/60 text-xs font-medium uppercase tracking-[0.2em] mb-4"
         style={{ fontFamily: 'var(--font-outfit)' }}
@@ -126,6 +127,6 @@ export function ForecastStrip({ daily, unit }: ForecastStripProps) {
           </div>
         </div>
       )}
-    </div>
+    </Card>
   )
 }

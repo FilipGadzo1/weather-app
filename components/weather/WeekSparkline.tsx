@@ -1,3 +1,4 @@
+import { Card } from '@filipgadzo1/tessera'
 import type { DailyForecast, TemperatureUnit } from '@/types/weather'
 import { toDisplayTemp } from '@/lib/store/weather-store'
 
@@ -30,7 +31,7 @@ export function WeekSparkline({ daily, unit }: WeekSparklineProps) {
   const lowPoints = daily.map((d, i) => `${x(i)},${y(toDisplayTemp(d.tempMin, unit))}`).join(' ')
 
   return (
-    <div className="glass-card p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+    <Card className="glass-card block p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
       <h2 className="text-white/70 text-sm font-medium uppercase tracking-wider">
         7-Day Temperature Trend
       </h2>
@@ -125,6 +126,6 @@ export function WeekSparkline({ daily, unit }: WeekSparklineProps) {
           {Math.round(tMax)}°
         </text>
       </svg>
-    </div>
+    </Card>
   )
 }

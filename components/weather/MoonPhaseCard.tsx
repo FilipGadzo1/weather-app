@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { Card } from '@filipgadzo1/tessera'
 import { getMoonPhase, SYNODIC_MONTH } from '@/lib/weather/moon-phase'
 
 interface MoonPhaseCardProps {
@@ -24,7 +25,7 @@ export function MoonPhaseCard({ date }: MoonPhaseCardProps) {
   const shadowCx = isWaxing ? 40 - shadowRadius : 40 + shadowRadius
 
   return (
-    <div className="glass-card p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+    <Card className="glass-card block p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
       <h2 className="text-white/70 text-sm font-medium uppercase tracking-wider mb-4">
         Moon Phase
       </h2>
@@ -53,6 +54,6 @@ export function MoonPhaseCard({ date }: MoonPhaseCardProps) {
           <p className="text-white/40 text-xs">Day {moon.ageInDays} of 29.5</p>
         </div>
       </div>
-    </div>
+    </Card>
   )
 }

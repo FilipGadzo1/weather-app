@@ -1,3 +1,4 @@
+import { Card } from '@filipgadzo1/tessera'
 import type { DailyForecast, TemperatureUnit } from '@/types/weather'
 import { getWmoInfo } from '@/lib/weather/wmo-codes'
 import { toDisplayTemp } from '@/lib/store/weather-store'
@@ -37,7 +38,7 @@ export function TomorrowCard({ daily, unit, timezone }: TomorrowCardProps) {
   }
 
   return (
-    <div className="glass-card p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+    <Card className="glass-card block p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-white/70 text-sm font-medium uppercase tracking-wider">Tomorrow</h2>
         <span className="text-white/50 text-xs">{dateLabel}</span>
@@ -66,6 +67,6 @@ export function TomorrowCard({ daily, unit, timezone }: TomorrowCardProps) {
           </div>
         </div>
       </div>
-    </div>
+    </Card>
   )
 }

@@ -1,3 +1,4 @@
+import { Card } from '@filipgadzo1/tessera'
 import type { HourlyForecast } from '@/types/weather'
 import { getWmoInfo } from '@/lib/weather/wmo-codes'
 import { WeatherIcon } from './WeatherIcon'
@@ -24,7 +25,7 @@ export function HourlyConditionStrip({ hours, timezone }: HourlyConditionStripPr
   }
 
   return (
-    <div className="glass-card p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+    <Card className="glass-card block p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
       <h2 className="text-white/70 text-sm font-medium uppercase tracking-wider mb-3">
         Conditions
       </h2>
@@ -44,6 +45,6 @@ export function HourlyConditionStrip({ hours, timezone }: HourlyConditionStripPr
           })}
         </div>
       </div>
-    </div>
+    </Card>
   )
 }
