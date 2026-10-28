@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { Button, Card } from '@filipgadzo1/tessera'
 import type { GeoLocation, CurrentWeather } from '@/types/weather'
 import { useWeatherStore } from '@/lib/store/weather-store'
 
@@ -56,7 +57,7 @@ export function WhatToWear({ location, weather }: WhatToWearProps) {
   if (hidden) return null
 
   return (
-    <div className="glass-card p-6" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+    <Card className="glass-card block p-6" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="text-white font-semibold text-lg">What to Wear</h2>
@@ -67,36 +68,33 @@ export function WhatToWear({ location, weather }: WhatToWearProps) {
 
       {!started ? (
         <div className="text-center py-2">
-          <button
-            onClick={fetchWear}
-            className="px-6 py-3 bg-sky-500 hover:bg-sky-400 text-white font-medium rounded-xl transition-colors"
-          >
+          <Button size="lg" onClick={fetchWear} className="rounded-xl">
             👕 What should I wear?
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="space-y-2">
           {loading && !text && (
-            <button
-              disabled
-              className="px-6 py-3 bg-sky-500/60 text-white font-medium rounded-xl"
-            >
+            <Button size="lg" loading className="rounded-xl">
               Thinking…
-            </button>
+            </Button>
           )}
           {text && (
             <p className="text-white/90 text-sm leading-relaxed">{text}</p>
           )}
           {!loading && text && (
-            <button
+            <Button
+              variant="link"
+              color="neutral"
+              size="xs"
               onClick={fetchWear}
-              className="mt-2 text-white/50 text-xs hover:text-white/80 transition-colors"
+              className="mt-2 h-auto px-0 text-white/50 hover:text-white/80 hover:no-underline"
             >
               ↺ Retry
-            </button>
+            </Button>
           )}
         </div>
       )}
-    </div>
+    </Card>
   )
 }

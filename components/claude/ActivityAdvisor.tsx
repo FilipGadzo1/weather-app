@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { Button, Card, Skeleton } from '@filipgadzo1/tessera'
 import type { GeoLocation, CurrentWeather } from '@/types/weather'
 
 interface ActivityAdvisorProps {
@@ -52,7 +53,7 @@ export function ActivityAdvisor({ location, weather }: ActivityAdvisorProps) {
   }
 
   return (
-    <div className="glass-card p-6" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+    <Card className="glass-card block p-6" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="text-white font-semibold text-lg">Activity Advisor</h2>
@@ -66,19 +67,16 @@ export function ActivityAdvisor({ location, weather }: ActivityAdvisorProps) {
           <p className="text-white/60 text-sm mb-4">
             Get personalized activity suggestions based on today&apos;s weather in {location.name}.
           </p>
-          <button
-            onClick={fetchActivities}
-            className="px-6 py-3 bg-sky-500 hover:bg-sky-400 text-white font-medium rounded-xl transition-colors"
-          >
+          <Button size="lg" onClick={fetchActivities} className="rounded-xl">
             ✨ Suggest Activities for Today
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="space-y-2">
           {loading && !text && (
             <div className="space-y-2">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-12 glass-card-dark rounded-xl animate-pulse" />
+                <Skeleton key={i} className="h-12 glass-card-dark rounded-xl" />
               ))}
             </div>
           )}
@@ -89,15 +87,18 @@ export function ActivityAdvisor({ location, weather }: ActivityAdvisorProps) {
             </div>
           )}
           {!loading && text && (
-            <button
+            <Button
+              variant="link"
+              color="neutral"
+              size="xs"
               onClick={fetchActivities}
-              className="mt-3 text-white/50 text-xs hover:text-white/80 transition-colors"
+              className="mt-3 h-auto px-0 text-white/50 hover:text-white/80 hover:no-underline"
             >
               ↺ Refresh suggestions
-            </button>
+            </Button>
           )}
         </div>
       )}
-    </div>
+    </Card>
   )
 }

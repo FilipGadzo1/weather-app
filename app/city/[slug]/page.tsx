@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Card, buttonVariants } from '@filipgadzo1/tessera'
 import { fetchWeather } from '@/lib/weather/open-meteo'
 import { fetchAirQuality } from '@/lib/weather/air-quality'
 import { getBackgroundKey } from '@/lib/weather/wmo-codes'
@@ -42,12 +43,14 @@ export default async function CityPage({ searchParams }: PageProps) {
   if (weatherResult.status === 'rejected') {
     return (
       <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'linear-gradient(160deg, #080d1a 0%, #0d1525 100%)' }}>
-        <div className="glass-card p-8 text-center max-w-md">
-          <p className="text-4xl mb-4">⚠️</p>
+        <Card className="glass-card block p-8 text-center max-w-md">
+          <p className="text-4xl mb-4" aria-hidden="true">⚠️</p>
           <h2 className="text-white text-xl font-semibold mb-2">Weather data unavailable</h2>
           <p className="text-white/60 text-sm">Unable to fetch forecast for {location.name}. Please try again.</p>
-          <Link href="/" className="mt-4 inline-block text-sky-400 hover:text-sky-300 text-sm">← Back to search</Link>
-        </div>
+          <Link href="/" className={buttonVariants({ variant: 'link', size: 'sm', className: 'mt-4 px-0' })}>
+            ← Back to search
+          </Link>
+        </Card>
       </div>
     )
   }
