@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Button } from '@filipgadzo1/tessera'
+import { Button } from '@tessera/ui'
 import { useWeatherStore } from '@/lib/store/weather-store'
 import type { GeoLocation } from '@/types/weather'
 

@@ -1,4 +1,4 @@
-import { Card, Skeleton } from '@filipgadzo1/tessera'
+import { Card, Skeleton } from '@tessera/ui'
 import type { HourlyForecast, TemperatureUnit } from '@/types/weather'
 import { toDisplayTemp } from '@/lib/store/weather-store'
 

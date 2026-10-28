@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button } from '@filipgadzo1/tessera'
+import { Button } from '@tessera/ui'
 
 type GeoState = 'idle' | 'requesting' | 'reverse-geocoding' | 'error'
 

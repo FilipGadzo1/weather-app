@@ -1,4 +1,4 @@
-import { Card } from '@filipgadzo1/tessera'
+import { Card } from '@tessera/ui'
 import type { HourlyForecast } from '@/types/weather'
 
 interface HourlyPrecipChartProps {

@@ -1,4 +1,4 @@
-import { Badge } from '@filipgadzo1/tessera'
+import { Badge } from '@tessera/ui'
 import { computeFeelScore } from '@/lib/weather/feel-score'
 
 interface FeelScoreBadgeProps {

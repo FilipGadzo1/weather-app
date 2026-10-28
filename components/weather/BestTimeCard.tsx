@@ -1,4 +1,4 @@
-import { Badge, Card } from '@filipgadzo1/tessera'
+import { Badge, Card } from '@tessera/ui'
 import { findBestWindow } from '@/lib/weather/best-time'
 import type { HourlyForecast } from '@/types/weather'
 import { Sun } from 'lucide-react'

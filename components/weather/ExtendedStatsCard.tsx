@@ -1,4 +1,4 @@
-import { Card } from '@filipgadzo1/tessera'
+import { Card } from '@tessera/ui'
 import type { CurrentWeather, DailyForecast, TemperatureUnit } from '@/types/weather'
 import { toDisplayTemp } from '@/lib/store/weather-store'
 import { getPressureTrend } from '@/lib/weather/pressure-trend'

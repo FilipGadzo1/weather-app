@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { X } from 'lucide-react'
-import { Button } from '@filipgadzo1/tessera'
+import { Button } from '@tessera/ui'
 import { useWeatherStore } from '@/lib/store/weather-store'
 import type { GeoLocation } from '@/types/weather'
 

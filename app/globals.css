@@ -2,7 +2,7 @@
 /* Tessera: tokens (palettes + semantic roles), Tailwind color mappings, tone utilities.
    Its own `@source "../"` makes Tailwind scan the installed dist/ for component classes.
    Theme scope is set on <html> in app/layout.tsx: class="dark" data-primary="lapis" data-surface="slate". */
-@import "@filipgadzo1/tessera/styles.css";
+@import "@tessera/ui/styles.css";
 
 @custom-variant dark (&:is(.dark *));
 

@@ -1,4 +1,4 @@
-import { Card } from '@filipgadzo1/tessera'
+import { Card } from '@tessera/ui'
 import type { HourlyForecast } from '@/types/weather'
 import { getWmoInfo } from '@/lib/weather/wmo-codes'
 import { WeatherIcon } from './WeatherIcon'

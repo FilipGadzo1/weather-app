@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Card, Collapsible, CollapsiblePanel, CollapsibleTrigger, Skeleton } from '@filipgadzo1/tessera'
+import { Card, Collapsible, CollapsiblePanel, CollapsibleTrigger, Skeleton } from '@tessera/ui'
 import type { GeoLocation, CurrentWeather } from '@/types/weather'
 import { getWmoInfo } from '@/lib/weather/wmo-codes'
 

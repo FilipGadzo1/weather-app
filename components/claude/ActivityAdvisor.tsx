@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { Button, Card, Skeleton } from '@filipgadzo1/tessera'
+import { Button, Card, Skeleton } from '@tessera/ui'
 import type { GeoLocation, CurrentWeather } from '@/types/weather'
 
 interface ActivityAdvisorProps {

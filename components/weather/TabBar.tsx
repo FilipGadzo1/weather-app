@@ -1,6 +1,6 @@
 'use client'
 
-import { Tabs, TabsList, TabsTab } from '@filipgadzo1/tessera'
+import { Tabs, TabsList, TabsTab } from '@tessera/ui'
 
 export type TabKey = 'today' | 'week' | 'atmosphere' | 'insights'
 

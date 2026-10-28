@@ -1,4 +1,4 @@
-import { Badge, Card } from '@filipgadzo1/tessera'
+import { Badge, Card } from '@tessera/ui'
 import { getUvBand } from '@/lib/weather/uv-scale'
 
 interface UvIndexCardProps {

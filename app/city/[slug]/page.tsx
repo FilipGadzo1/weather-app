@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Card, buttonVariants } from '@filipgadzo1/tessera'
+import { Card, buttonVariants } from '@tessera/ui'
 import { fetchWeather } from '@/lib/weather/open-meteo'
 import { fetchAirQuality } from '@/lib/weather/air-quality'
 import { getBackgroundKey } from '@/lib/weather/wmo-codes'

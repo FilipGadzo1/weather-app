@@ -2,7 +2,7 @@
 
 import { Sun, Calendar, Cloud, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { Button } from '@filipgadzo1/tessera'
+import { Button } from '@tessera/ui'
 import type { TabKey } from './TabBar'
 
 const NAV_ITEMS: { key: TabKey; label: string; Icon: LucideIcon }[] = [

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Card } from '@filipgadzo1/tessera'
+import { Card } from '@tessera/ui'
 import type { DailyForecast } from '@/types/weather'
 
 interface SunriseSunsetCardProps {

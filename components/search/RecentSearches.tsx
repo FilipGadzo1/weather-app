@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button } from '@filipgadzo1/tessera'
+import { Button } from '@tessera/ui'
 import { useWeatherStore } from '@/lib/store/weather-store'
 
 export function RecentSearches() {

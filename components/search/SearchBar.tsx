@@ -10,7 +10,7 @@ import {
   AutocompleteItem,
   AutocompleteList,
   AutocompleteStatus,
-} from '@filipgadzo1/tessera'
+} from '@tessera/ui'
 import type { GeoLocation } from '@/types/weather'
 import { useWeatherStore } from '@/lib/store/weather-store'
 

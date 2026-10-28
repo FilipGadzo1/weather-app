@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.97.1",
-    "@filipgadzo1/tessera": "^0.1.0",
+    "@tessera/ui": "npm:@filipgadzo1/tessera@^0.1.0",
     "@vercel/blob": "^2.4.0",
     "framer-motion": "^12.39.0",
     "lucide-react": "^1.16.0",
