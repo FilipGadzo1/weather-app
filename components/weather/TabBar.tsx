@@ -1,3 +1,7 @@
+'use client'
+
+import { Tabs, TabsList, TabsTab } from '@filipgadzo1/tessera'
+
 export type TabKey = 'today' | 'week' | 'atmosphere' | 'insights'
 
 const TABS: { key: TabKey; label: string }[] = [
@@ -14,35 +18,26 @@ interface TabBarProps {
 
 export function TabBar({ active, onChange }: TabBarProps) {
   return (
-    <div
-      className="hidden md:flex gap-1 p-1 rounded-xl"
-      style={{
-        background: 'rgba(255,255,255,0.06)',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
-        border: '1px solid rgba(255,255,255,0.1)',
-      }}
-      role="tablist"
+    <Tabs
+      value={active}
+      onValueChange={(value) => onChange(value as TabKey)}
+      className="hidden md:block"
     >
-      {TABS.map(({ key, label }) => (
-        <button
-          key={key}
-          type="button"
-          role="tab"
-          aria-selected={active === key}
-          onClick={() => onChange(key)}
-          className="flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-all duration-150"
-          style={{
-            fontFamily: 'var(--font-outfit)',
-            background: active === key ? 'rgba(255,255,255,0.14)' : 'transparent',
-            color: active === key ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.45)',
-            border: active === key ? '1px solid rgba(255,255,255,0.18)' : '1px solid transparent',
-            boxShadow: active === key ? '0 2px 8px rgba(0,0,0,0.25)' : 'none',
-          }}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+      <TabsList
+        variant="segmented"
+        aria-label="Forecast views"
+        className="flex h-auto w-full gap-1 rounded-xl border border-white/10 bg-white/[0.06] p-1 backdrop-blur-md"
+      >
+        {TABS.map(({ key, label }) => (
+          <TabsTab
+            key={key}
+            value={key}
+            className="h-auto rounded-lg border border-transparent px-3 py-2 text-white/45 transition-all duration-150 data-active:border-white/18 data-active:bg-white/14 data-active:text-white/95 data-active:shadow-[0_2px_8px_rgba(0,0,0,0.25)]"
+          >
+            {label}
+          </TabsTab>
+        ))}
+      </TabsList>
+    </Tabs>
   )
 }

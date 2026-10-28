@@ -8,6 +8,9 @@ const config: Config = {
   testEnvironment: 'jest-environment-jsdom',
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
+    // Tessera's exports map only has an "import" condition, which Jest's CommonJS resolver
+    // does not match. Point at the ESM entry; next/jest transforms it (see transpilePackages).
+    '^@filipgadzo1/tessera$': '<rootDir>/node_modules/@filipgadzo1/tessera/dist/index.js',
   },
 }
 

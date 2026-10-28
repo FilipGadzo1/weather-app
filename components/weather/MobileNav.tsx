@@ -2,6 +2,7 @@
 
 import { Sun, Calendar, Cloud, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { Button } from '@filipgadzo1/tessera'
 import type { TabKey } from './TabBar'
 
 const NAV_ITEMS: { key: TabKey; label: string; Icon: LucideIcon }[] = [
@@ -19,39 +20,27 @@ interface MobileNavProps {
 export function MobileNav({ active, onChange }: MobileNavProps) {
   return (
     <nav
-      className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 p-1.5 rounded-full border border-white/15"
-      style={{
-        background: 'rgba(8,13,26,0.88)',
-        backdropFilter: 'blur(24px)',
-        WebkitBackdropFilter: 'blur(24px)',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
-      }}
+      className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 p-1.5 rounded-full border border-white/15 bg-popover backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
     >
       {NAV_ITEMS.map(({ key, label, Icon }) => {
         const isActive = active === key
         return (
-          <button
+          <Button
             key={key}
-            type="button"
+            variant="ghost"
+            color={isActive ? 'primary' : 'neutral'}
             aria-current={isActive ? 'page' : undefined}
             aria-label={label}
             onClick={() => onChange(key)}
-            className={`flex flex-col items-center gap-1 px-4 py-2 rounded-full transition-all duration-150 ${
-              isActive ? 'bg-blue-500/20' : ''
+            className={`h-auto flex-col gap-1 rounded-full px-4 py-2 ${
+              isActive ? 'bg-primary-soft text-primary' : 'text-white/40'
             }`}
           >
-            <Icon
-              size={18}
-              className={isActive ? 'text-blue-400' : 'text-white/40'}
-              strokeWidth={isActive ? 2.5 : 2}
-            />
-            <span
-              className={`text-[10px] leading-none ${isActive ? 'text-blue-400 font-semibold' : 'text-white/40'}`}
-              style={{ fontFamily: 'var(--font-outfit)' }}
-            >
+            <Icon className="size-[18px]" strokeWidth={isActive ? 2.5 : 2} />
+            <span className={`text-[10px] leading-none ${isActive ? 'font-semibold' : 'font-normal'}`}>
               {label}
             </span>
-          </button>
+          </Button>
         )
       })}
     </nav>
