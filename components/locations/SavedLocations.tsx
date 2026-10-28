@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { X } from 'lucide-react'
+import { Button } from '@filipgadzo1/tessera'
 import { useWeatherStore } from '@/lib/store/weather-store'
 import type { GeoLocation } from '@/types/weather'
 
@@ -39,22 +41,28 @@ function SavedLocationChip({
 
   return (
     <div className="flex items-center gap-1 glass-card-dark px-3 py-1.5">
-      <button
+      <Button
+        variant="link"
+        color="neutral"
+        size="sm"
         onClick={() => onNavigate(city)}
-        className="text-white text-sm font-medium hover:text-white/80 transition-colors"
+        className="h-auto gap-0 px-0 text-white hover:text-white/80 hover:no-underline"
       >
         📍 {city.name}
         {weather !== null && (
           <span className="ml-1 text-white/70"> · {weather.temperature}°</span>
         )}
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="ghost"
+        color="neutral"
+        size="icon-xs"
         onClick={() => onRemove(city.name, city.country)}
-        className="text-white/30 hover:text-white/70 text-xs ml-1 transition-colors"
+        className="ml-1 size-5 rounded-full text-white/30 hover:text-white/70"
         aria-label={`Remove ${city.name}`}
       >
-        ×
-      </button>
+        <X className="size-3" aria-hidden="true" />
+      </Button>
     </div>
   )
 }

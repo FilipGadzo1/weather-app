@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { Button } from '@filipgadzo1/tessera'
 import { useWeatherStore } from '@/lib/store/weather-store'
 import type { GeoLocation } from '@/types/weather'
 
@@ -15,19 +16,26 @@ export function CityPageClient({ location }: { location: GeoLocation }) {
 
   return (
     <div className="flex items-center gap-2">
-      <button
+      <Button
+        variant="ghost"
+        color="neutral"
+        size="sm"
         onClick={toggleTemperatureUnit}
-        className="glass-card-dark px-3 py-1.5 text-white/70 hover:text-white text-sm font-medium transition-colors rounded-lg"
+        aria-label={`Show temperatures in °${unit === 'C' ? 'F' : 'C'}`}
+        className="glass-card-dark h-auto px-3 py-1.5 text-white/70 hover:text-white"
       >
         °{unit === 'C' ? 'F' : 'C'}
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="ghost"
+        color="neutral"
+        size="sm"
+        aria-pressed={saved}
         onClick={() => saved ? removeSavedLocation(location.name, location.country) : addSavedLocation(location)}
-        className={`flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg transition-all
-          ${saved ? 'glass-card text-amber-300 hover:text-white' : 'glass-card-dark text-white/60 hover:text-white'}`}
+        className={`h-auto px-3 py-1.5 font-normal ${saved ? 'glass-card text-amber-300 hover:text-white' : 'glass-card-dark text-white/60 hover:text-white'}`}
       >
         {saved ? '📍 Saved' : '+ Save'}
-      </button>
+      </Button>
     </div>
   )
 }

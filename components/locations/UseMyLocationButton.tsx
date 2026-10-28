@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { Button } from '@filipgadzo1/tessera'
 
 type GeoState = 'idle' | 'requesting' | 'reverse-geocoding' | 'error'
 
@@ -71,16 +72,18 @@ export default function UseMyLocationButton() {
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <button
+      <Button
+        variant="ghost"
+        color="neutral"
         onClick={handleClick}
-        disabled={isLoading}
-        className="flex items-center gap-2 px-4 py-2 rounded-xl glass-card text-white/80 hover:text-white hover:bg-white/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
+        loading={isLoading}
+        className="glass-card rounded-xl px-4 text-white/80 hover:text-white"
       >
-        <span className="text-lg">{isLoading ? '⏳' : '📍'}</span>
+        {!isLoading && <span className="text-lg" aria-hidden="true">📍</span>}
         {state === 'requesting' && 'Requesting location…'}
         {state === 'reverse-geocoding' && 'Finding city…'}
         {(state === 'idle' || state === 'error') && 'Use My Location'}
-      </button>
+      </Button>
       {state === 'error' && error && (
         <p className="text-amber-300 text-xs text-center max-w-[240px]">{error}</p>
       )}

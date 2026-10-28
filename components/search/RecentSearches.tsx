@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { Button } from '@filipgadzo1/tessera'
 import { useWeatherStore } from '@/lib/store/weather-store'
 
 export function RecentSearches() {
@@ -32,22 +33,28 @@ export function RecentSearches() {
     <div className="w-full max-w-xl mx-auto">
       <div className="flex items-center justify-between mb-2">
         <p className="text-white/50 text-xs uppercase tracking-wider">Recent</p>
-        <button
+        <Button
+          variant="link"
+          color="neutral"
+          size="xs"
           onClick={clearRecentSearches}
-          className="text-xs text-white/50 hover:text-white/80 underline transition-colors"
+          className="h-auto px-0 text-white/50 underline hover:text-white/80"
         >
           Clear
-        </button>
+        </Button>
       </div>
       <div className="flex flex-wrap gap-2">
         {recentSearches.map((city) => (
-          <button
+          <Button
             key={`${city.name}-${city.country}-${city.lat}-${city.lon}`}
+            variant="ghost"
+            color="neutral"
+            size="sm"
             onClick={() => handleClick(city)}
-            className="glass-card px-3 py-1.5 text-sm text-white/80 hover:bg-white/15 transition-colors rounded-xl"
+            className="glass-card h-auto px-3 py-1.5 font-normal text-white/80 hover:bg-white/15"
           >
             {city.name}
-          </button>
+          </Button>
         ))}
       </div>
     </div>

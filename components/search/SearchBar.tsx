@@ -2,6 +2,15 @@
 
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { Search } from 'lucide-react'
+import {
+  Autocomplete,
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteList,
+  AutocompleteStatus,
+} from '@filipgadzo1/tessera'
 import type { GeoLocation } from '@/types/weather'
 import { useWeatherStore } from '@/lib/store/weather-store'
 
@@ -12,20 +21,17 @@ export function SearchBar({ placeholder = 'Search city...' }: { placeholder?: st
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<GeoLocation[]>([])
   const [loading, setLoading] = useState(false)
-  const [open, setOpen] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   const search = useCallback((q: string) => {
     clearTimeout(debounceTimer.current)
-    if (q.trim().length < 2) { setResults([]); setOpen(false); return }
+    if (q.trim().length < 2) { setResults([]); return }
     debounceTimer.current = setTimeout(async () => {
       setLoading(true)
       try {
         const res = await fetch(`/api/geocode?q=${encodeURIComponent(q)}`)
         const data = await res.json()
         setResults(data)
-        setOpen(data.length > 0)
       } catch {
         setResults([])
       } finally {
@@ -38,58 +44,56 @@ export function SearchBar({ placeholder = 'Search city...' }: { placeholder?: st
     setCurrentCity(city)
     addRecentSearch(city)
     setQuery(city.name)
-    setOpen(false)
     const slug = encodeURIComponent(city.name.toLowerCase().replace(/\s+/g, '-'))
     router.push(`/city/${slug}?lat=${city.lat}&lon=${city.lon}&name=${encodeURIComponent(city.name)}&country=${encodeURIComponent(city.country)}${city.admin1 ? `&admin1=${encodeURIComponent(city.admin1)}` : ''}`)
   }, [router, setCurrentCity, addRecentSearch])
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
 
   useEffect(() => {
     return () => clearTimeout(debounceTimer.current)
   }, [])
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-lg">
-      <div className="relative">
-        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/50 text-lg">🔍</span>
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => { setQuery(e.target.value); search(e.target.value) }}
-          onFocus={() => results.length > 0 && setOpen(true)}
-          placeholder={placeholder}
-          className="w-full pl-12 pr-4 py-4 glass-card text-white placeholder-white/35 outline-none focus:ring-2 focus:ring-white/50 focus:bg-white/[0.14] text-base transition-all"
-          style={{ fontFamily: 'var(--font-outfit)' }}
+    <div className="relative w-full max-w-lg">
+      <Autocomplete
+        items={results}
+        filter={null}
+        value={query}
+        onValueChange={(value, details) => {
+          setQuery(value)
+          // Only typing (or clearing) searches; choosing a suggestion fills the input with its name.
+          if (details.reason === 'input-change' || details.reason === 'input-clear') search(value)
+        }}
+        itemToStringValue={(city: GeoLocation) => city.name}
+      >
+        <Search
+          aria-hidden="true"
+          className="pointer-events-none absolute left-4 top-1/2 z-10 size-5 -translate-y-1/2 text-white/50"
         />
-        {loading && (
-          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 text-sm animate-spin">⏳</span>
-        )}
-      </div>
-
-      {open && results.length > 0 && (
-        <div className="absolute top-full mt-2 w-full glass-card overflow-hidden z-50 shadow-2xl">
-          {results.map((city, i) => (
-            <button
-              key={`${city.name}-${city.lat}-${i}`}
-              onClick={() => selectCity(city)}
-              className="w-full text-left px-4 py-3 hover:bg-white/10 transition-colors border-b border-white/10 last:border-0"
-            >
-              <span className="text-white font-medium">{city.name}</span>
-              {city.admin1 && <span className="text-white/60 text-sm ml-2">{city.admin1},</span>}
-              <span className="text-white/60 text-sm ml-2">{city.country}</span>
-            </button>
-          ))}
-        </div>
-      )}
+        <AutocompleteInput
+          aria-label="Search city"
+          placeholder={placeholder}
+          size="lg"
+          groupClassName="glass-card h-14 rounded-2xl transition-all focus-within:bg-white/[0.14] focus-within:outline-2 focus-within:outline-white/50"
+          className="pl-12 pr-4 text-base text-white placeholder:text-white/35"
+        />
+        <AutocompleteContent className="glass-card overflow-hidden p-0 shadow-2xl backdrop-blur-xl">
+          {loading && <AutocompleteStatus className="px-4 py-3">Searching…</AutocompleteStatus>}
+          <AutocompleteList className="p-0">
+            {(city: GeoLocation) => (
+              <AutocompleteItem
+                key={`${city.name}-${city.lat}-${city.lon}`}
+                value={city}
+                onClick={() => selectCity(city)}
+                className="block rounded-none border-b border-white/10 px-4 py-3 last:border-0 data-highlighted:bg-white/10"
+              >
+                <span className="text-white font-medium">{city.name}</span>
+                {city.admin1 && <span className="text-white/60 text-sm ml-2">{city.admin1},</span>}
+                <span className="text-white/60 text-sm ml-2">{city.country}</span>
+              </AutocompleteItem>
+            )}
+          </AutocompleteList>
+        </AutocompleteContent>
+      </Autocomplete>
     </div>
   )
 }
