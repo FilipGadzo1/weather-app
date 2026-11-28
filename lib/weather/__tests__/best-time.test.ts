@@ -67,18 +67,18 @@ describe('findBestWindow', () => {
   })
 
   describe('buildLabel via findBestWindow', () => {
-    it('returns "Around 12am" for hour 00:00', () => {
+    it('returns "Around midnight" for hour 00:00', () => {
       const h = makeHour(18, 0, 5, '2026-05-20T00:00')
       const result = findBestWindow([h, h])
       expect(result).not.toBeNull()
-      expect(result!.label).toBe('Around 12am')
+      expect(result!.label).toBe('Around midnight')
     })
 
-    it('returns "Around 11am" for hour 11:00', () => {
+    it('returns "Around 11 AM" for hour 11:00', () => {
       const h = makeHour(18, 0, 5, '2026-05-20T11:00')
       const result = findBestWindow([h, h])
       expect(result).not.toBeNull()
-      expect(result!.label).toBe('Around 11am')
+      expect(result!.label).toBe('Around 11 AM')
     })
 
     it('returns "Around noon" for hour 12:00', () => {
@@ -88,11 +88,38 @@ describe('findBestWindow', () => {
       expect(result!.label).toBe('Around noon')
     })
 
-    it('returns "Around 5pm" for hour 17:00', () => {
+    it('returns "Around 5 PM" for hour 17:00', () => {
       const h = makeHour(18, 0, 5, '2026-05-20T17:00')
       const result = findBestWindow([h, h])
       expect(result).not.toBeNull()
-      expect(result!.label).toBe('Around 5pm')
+      expect(result!.label).toBe('Around 5 PM')
     })
+  })
+})
+
+describe('findBestWindow at night', () => {
+  const hour = (h: number, isDay: boolean) => ({
+    time: `2026-11-29T${String(h).padStart(2, '0')}:00`, temperature: 8, wmoCode: 3, precipitationProbability: 10,
+    windSpeed: 5, humidity: 60, pressure: 1010, apparentTemperature: 6, uvIndex: 0, precipitationAmount: 0, windDirection: 0, isDay,
+  })
+  it('recommends daylight over an equally mild night', () => {
+    const hours = Array.from({ length: 24 }, (_, h) => hour(h, h >= 9 && h < 16))
+    expect(findBestWindow(hours)!.label).toBe('Around 9 AM')
+  })
+})
+
+describe('findBestWindow on a wet day', () => {
+  const hour = (h: number, isDay: boolean, rain: number) => ({
+    time: `2026-11-29T${String(h).padStart(2, '0')}:00`, temperature: 8, wmoCode: 61, precipitationProbability: rain,
+    windSpeed: 5, humidity: 80, pressure: 1010, apparentTemperature: 6, uvIndex: 0, precipitationAmount: 0, windDirection: 0, isDay,
+  })
+  it('picks the best daylight hours over a drier night', () => {
+    const hours = Array.from({ length: 24 }, (_, h) => {
+      const day = h >= 9 && h < 16
+      return hour(h, day, day ? 90 : 5)
+    })
+    const best = findBestWindow(hours)!
+    expect(best.startHour).toBeGreaterThanOrEqual(9)
+    expect(best.startHour).toBeLessThan(15)
   })
 })

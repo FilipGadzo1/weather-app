@@ -18,6 +18,9 @@ interface WeatherStore {
   clearRecentSearches: () => void
 }
 
+/** How many cities can be saved; the city page tells the user when the list is full. */
+export const MAX_SAVED_LOCATIONS = 5
+
 export const useWeatherStore = create<WeatherStore>()(
   persist(
     (set, get) => ({
@@ -28,7 +31,7 @@ export const useWeatherStore = create<WeatherStore>()(
       setCurrentCity: (city) => set({ currentCity: city }),
       addSavedLocation: (city) => {
         const existing = get().savedLocations
-        if (existing.length >= 5) return
+        if (existing.length >= MAX_SAVED_LOCATIONS) return
         if (existing.some((s) => s.name === city.name && s.country === city.country)) return
         set({ savedLocations: [...existing, city] })
       },

@@ -7,6 +7,9 @@ import { getBackgroundKey } from '@/lib/weather/wmo-codes'
 import { CityPageClient } from './CityPageClient'
 import { WeatherDisplay } from './WeatherDisplay'
 import { CityInsights } from './CityInsights'
+import { WeatherSky } from '@/components/three/WeatherSky'
+import { PhotoBackdrop } from '@/components/weather/PhotoBackdrop'
+import { backdropFor, skyConfigFor } from '@/components/three/sky/backdrop'
 import type { GeoLocation, AirQualityData } from '@/types/weather'
 
 interface PageProps {
@@ -61,31 +64,17 @@ export default async function CityPage({ searchParams }: PageProps) {
 
   const bgKey = getBackgroundKey(weatherData.current.wmoCode, weatherData.current.isDay)
 
-  const BG_IMAGES: Record<string, string> = {
-    'clear-day':   '/backgrounds/bg-sunny.png',
-    'clear-night': '/backgrounds/bg-night.png',
-    cloudy:        '/backgrounds/bg-cloudy.png',
-    fog:           '/backgrounds/bg-cloudy.png',
-    rain:          '/backgrounds/bg-rain.png',
-    snow:          '/backgrounds/bg-snow.png',
-    storm:         '/backgrounds/bg-rain.png',
-    aurora:        '/backgrounds/bg-aurora.png',
-  }
-  const bgImage = BG_IMAGES[bgKey] ?? BG_IMAGES['clear-night']
+  // The painted photo is picked by weather AND time of day (a rainy night is graded dark,
+  // not shown as a daytime painting), and the live weather layer animates on top.
+  const sky = skyConfigFor(weatherData.current)
+  const backdrop = backdropFor(sky.kind, weatherData.current.isDay)
 
   return (
     <div className="relative h-screen overflow-hidden">
-      {/* Full-screen background image — crisp */}
-      <div
-        className="fixed inset-0 -z-20"
-        style={{
-          backgroundImage: `url(${bgImage})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      />
-      {/* Dark overlay for readability */}
-      <div className="fixed inset-0 -z-10" style={{ background: 'rgba(4,8,20,0.15)' }} />
+      {/* Full-screen painted background, graded for night */}
+      <PhotoBackdrop src={backdrop.src} filter={backdrop.filter} tint={backdrop.tint} />
+      {/* Live weather: rain, snow, wind, clouds, fog, lightning, sun rays, stars */}
+      <WeatherSky config={sky} />
 
       <div className="relative z-10 h-full overflow-y-auto px-4 py-6 md:px-[25%]">
         <div className="flex items-center justify-between mb-6">

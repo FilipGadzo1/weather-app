@@ -1,57 +1,56 @@
-import { Card } from '@tessera/ui'
+'use client'
+
 import type { HourlyForecast } from '@/types/weather'
+import { getUvBand } from '@/lib/weather/uv-scale'
+import { hourLabel } from '@/lib/weather/local-time'
+import { HourBars } from './charts/HourBars'
 
-interface HourlyUvChartProps {
-  hours: HourlyForecast[]
-}
-
-function uvColor(uv: number): string {
-  if (uv < 1)  return 'rgba(255,255,255,0.2)'
-  if (uv < 3)  return 'rgba(100,220,100,0.7)'
-  if (uv < 6)  return 'rgba(255,220,50,0.75)'
-  if (uv < 8)  return 'rgba(255,140,0,0.8)'
+export function uvColor(uv: number): string {
+  if (uv < 1) return 'rgba(255,255,255,0.22)'
+  if (uv < 3) return 'rgba(100,220,100,0.75)'
+  if (uv < 6) return 'rgba(255,220,50,0.8)'
+  if (uv < 8) return 'rgba(255,140,0,0.85)'
   if (uv < 11) return 'rgba(220,50,50,0.85)'
-  return            'rgba(180,0,220,0.85)'
+  return 'rgba(180,0,220,0.85)'
 }
 
-export function HourlyUvChart({ hours }: HourlyUvChartProps) {
+const BANDS: [string, string][] = [
+  ['Low', 'rgba(100,220,100,0.75)'],
+  ['Moderate', 'rgba(255,220,50,0.8)'],
+  ['High', 'rgba(255,140,0,0.85)'],
+  ['Very high', 'rgba(220,50,50,0.85)'],
+  ['Extreme', 'rgba(180,0,220,0.85)'],
+]
+
+export function HourlyUvChart({ hours }: { hours: HourlyForecast[] }) {
   if (hours.length < 24) return null
-  if (hours.every(h => h.uvIndex === 0)) return null
-
-  const maxUv = Math.max(...hours.map(h => h.uvIndex))
-  const peakIdx = hours.findIndex(h => h.uvIndex === maxUv)
-
-  const showLabel = (i: number) => [0, 6, 12, 18, 23].includes(i)
-  const hourLabel = (i: number) => {
-    if (i === 0) return 'Now'
-    const h = parseInt(hours[i].time.slice(11, 13), 10)
-    return h < 12 ? `${h === 0 ? 12 : h}am` : h === 12 ? '12pm' : `${h - 12}pm`
-  }
+  const slice = hours.slice(0, 24)
+  const uvs = slice.map((h) => h.uvIndex)
+  const maxUv = Math.max(...uvs)
+  // Below 1 the sun is too weak to matter (night, deep winter): the card would be an empty strip.
+  if (maxUv < 1) return null
+  const peakAt = uvs.indexOf(maxUv)
 
   return (
-    <Card className="glass-card block p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-white/70 text-sm font-medium uppercase tracking-wider">UV Index</h2>
-        <span className="text-white/50 text-xs">Peak: {maxUv.toFixed(1)} UV</span>
-      </div>
-      <div className="flex gap-px">
-        {hours.map((h, i) => {
-          const heightPct = (Math.min(h.uvIndex, 11) / 11) * 100
-          return (
-            <div key={h.time} className="flex flex-col items-center flex-1">
-              <div className="h-12 bg-white/10 rounded-sm relative flex items-end overflow-hidden w-full">
-                <div
-                  className="w-full rounded-t-sm"
-                  style={{ height: `${heightPct}%`, backgroundColor: uvColor(h.uvIndex) }}
-                />
-              </div>
-              <span className="text-white/40 text-xs mt-1" style={{ fontSize: '9px' }}>
-                {showLabel(i) ? hourLabel(i) : ''}
-              </span>
-            </div>
-          )
-        })}
-      </div>
-    </Card>
+    <HourBars
+      title="UV index"
+      hours={slice}
+      value={(h) => h.uvIndex}
+      format={(v) => `${v.toFixed(1)} · ${getUvBand(v).label}`}
+      color={uvColor}
+      // A real scale (not stretched to the peak), so a weak winter sun looks weak.
+      max={Math.max(6, maxUv)}
+      summary={<>Peak {maxUv.toFixed(1)} ({getUvBand(maxUv).label}) at {hourLabel(slice[peakAt].time)}</>}
+      legend={
+        <div className="flex flex-wrap gap-x-3 gap-y-1" aria-hidden="true">
+          {BANDS.map(([label, c]) => (
+            <span key={label} className="flex items-center gap-1 text-[11px] text-white/55">
+              <span className="size-2 rounded-full" style={{ backgroundColor: c }} />
+              {label}
+            </span>
+          ))}
+        </div>
+      }
+    />
   )
 }

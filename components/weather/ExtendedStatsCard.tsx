@@ -9,6 +9,8 @@ interface ExtendedStatsCardProps {
   weather: CurrentWeather
   unit: TemperatureUnit
   daily?: DailyForecast[]
+  /** The city's IANA zone, so the pressure trend compares against the city's current hour. */
+  timezone?: string
 }
 
 function StatBlock({ icon, label, value, suffix, children }: {
@@ -26,7 +28,7 @@ function StatBlock({ icon, label, value, suffix, children }: {
   )
 }
 
-export function ExtendedStatsCard({ weather, unit, daily }: ExtendedStatsCardProps) {
+export function ExtendedStatsCard({ weather, unit, daily, timezone }: ExtendedStatsCardProps) {
   const { pressure, cloudCover, dewPoint, visibility } = weather
   if (pressure === null && cloudCover === null && dewPoint === null && !Number.isFinite(visibility)) {
     return null
@@ -39,7 +41,7 @@ export function ExtendedStatsCard({ weather, unit, daily }: ExtendedStatsCardPro
     ? (visibility > 999 ? '999+ km' : `${Math.round(visibility)} km`)
     : '—'
 
-  const trend = daily ? getPressureTrend(daily) : null
+  const trend = daily ? getPressureTrend(daily, timezone) : null
   const trendSuffix = trend === 'rising'  ? <span className="text-green-300 ml-1">↑</span> :
                       trend === 'falling' ? <span className="text-red-300 ml-1">↓</span> :
                       trend === 'steady'  ? <span className="text-white/40 ml-1">→</span> :

@@ -1,131 +1,89 @@
+'use client'
+
 import { Card } from '@tessera/ui'
 import type { DailyForecast, TemperatureUnit } from '@/types/weather'
 import { toDisplayTemp } from '@/lib/store/weather-store'
+import { weekdayLabel } from '@/lib/weather/local-time'
+import { useElementWidth } from './charts/useElementWidth'
+import { smoothPath } from './charts/smooth-path'
 
 interface WeekSparklineProps {
   daily: DailyForecast[]
   unit: TemperatureUnit
 }
 
+const H = 180
+const TOP = 26
+const BOTTOM = 124
+const PAD_X = 22
+const HIGH = 'rgba(253,164,92,0.95)'
+const LOW = 'rgba(96,190,250,0.95)'
+
+/** Highs and lows for the week, with every value printed so nothing needs hovering. */
 export function WeekSparkline({ daily, unit }: WeekSparklineProps) {
+  const [ref, W] = useElementWidth<HTMLDivElement>()
   if (daily.length < 2) return null
 
-  const padX = 20
-  const padY = 10
-  const chartW = 260
-  const chartH = 60
+  const highs = daily.map((d) => toDisplayTemp(d.tempMax, unit))
+  const lows = daily.map((d) => toDisplayTemp(d.tempMin, unit))
+  if ([...highs, ...lows].some((t) => !Number.isFinite(t))) return null
+  const tMin = Math.min(...lows)
+  const tMax = Math.max(...highs)
+  const span = Math.max(4, tMax - tMin)
+  const lo = (tMin + tMax) / 2 - span / 2
 
-  const allTemps = [
-    ...daily.map(d => toDisplayTemp(d.tempMax, unit)),
-    ...daily.map(d => toDisplayTemp(d.tempMin, unit)),
-  ]
-  if (allTemps.some(t => !Number.isFinite(t))) return null
-  let tMin = Math.min(...allTemps)
-  let tMax = Math.max(...allTemps)
-  if (tMin === tMax) tMax = tMin + 1
+  const n = daily.length
+  const x = (i: number) => PAD_X + (i * (W - 2 * PAD_X)) / (n - 1)
+  const y = (t: number) => TOP + (BOTTOM - TOP) * (1 - (t - lo) / span)
 
-  const x = (i: number) => padX + (i / Math.max(daily.length - 1, 1)) * chartW
-  const y = (t: number) => padY + chartH - ((t - tMin) / (tMax - tMin)) * chartH
-
-  const highPoints = daily.map((d, i) => `${x(i)},${y(toDisplayTemp(d.tempMax, unit))}`).join(' ')
-  const lowPoints = daily.map((d, i) => `${x(i)},${y(toDisplayTemp(d.tempMin, unit))}`).join(' ')
+  const highLine = smoothPath(highs.map((t, i) => [x(i), y(t)]))
+  const lowLine = smoothPath(lows.map((t, i) => [x(i), y(t)]))
+  const band = `${highLine} L ${[...lows].reverse().map((t, i) => `${x(n - 1 - i)} ${y(t)}`).join(' L ')} Z`
 
   return (
-    <Card className="glass-card block p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
-      <h2 className="text-white/70 text-sm font-medium uppercase tracking-wider">
-        7-Day Temperature Trend
-      </h2>
-      <svg viewBox="0 0 300 80" className="w-full mt-3" aria-hidden="true">
-        <defs>
-          <linearGradient id="bandFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="rgba(251,146,60,0.12)" />
-            <stop offset="100%" stopColor="rgba(56,189,248,0.12)" />
-          </linearGradient>
-        </defs>
-
-        {/* Filled band between high and low */}
-        <path
-          d={[
-            ...daily.map((d, i) => `${i === 0 ? 'M' : 'L'} ${x(i)},${y(toDisplayTemp(d.tempMax, unit))}`),
-            ...[...daily].reverse().map((d, i) => `L ${x(daily.length - 1 - i)},${y(toDisplayTemp(d.tempMin, unit))}`),
-            'Z',
-          ].join(' ')}
-          fill="url(#bandFill)"
-        />
-
-        {/* High polyline */}
-        <polyline
-          points={highPoints}
-          stroke="rgba(251,146,60,0.8)"
-          strokeWidth="2"
-          fill="none"
-          strokeLinejoin="round"
-        />
-        {/* Low polyline */}
-        <polyline
-          points={lowPoints}
-          stroke="rgba(56,189,248,0.8)"
-          strokeWidth="2"
-          fill="none"
-          strokeLinejoin="round"
-        />
-        {/* High dots */}
-        {daily.map((d, i) => (
-          <circle
-            key={`high-${i}`}
-            cx={x(i)}
-            cy={y(toDisplayTemp(d.tempMax, unit))}
-            r="3"
-            fill="rgba(251,146,60,0.9)"
-          />
-        ))}
-        {/* Low dots */}
-        {daily.map((d, i) => (
-          <circle
-            key={`low-${i}`}
-            cx={x(i)}
-            cy={y(toDisplayTemp(d.tempMin, unit))}
-            r="3"
-            fill="rgba(56,189,248,0.9)"
-          />
-        ))}
-        {/* Day labels */}
-        {daily.map((day, i) => (
-          <text
-            key={`label-${i}`}
-            x={x(i)}
-            y={padY + chartH + 14}
-            textAnchor="middle"
-            fontSize="8"
-            fill="rgba(255,255,255,0.5)"
-          >
-            {new Date(day.date + 'T00:00:00').toLocaleDateString('en-US', {
-              weekday: 'short',
-              timeZone: 'UTC',
-            })}
-          </text>
-        ))}
-        {/* Min label */}
-        <text
-          x={padX - 4}
-          y={y(tMin) + 3}
-          textAnchor="end"
-          fontSize="7"
-          fill="rgba(255,255,255,0.4)"
+    <Card className="glass-card block p-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-white/75 text-sm font-medium uppercase tracking-wider">Week at a glance</h2>
+        <div className="flex gap-3 text-xs text-white/60">
+          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ backgroundColor: HIGH }} />High</span>
+          <span className="flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ backgroundColor: LOW }} />Low</span>
+        </div>
+      </div>
+      <div ref={ref} className="mt-2">
+        <svg
+          width="100%"
+          height={H}
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-label={`Daily highs and lows: ${daily.map((d, i) => `${weekdayLabel(d.date, 'long')} ${highs[i]}° / ${lows[i]}°`).join(', ')}`}
+          className="block"
         >
-          {Math.round(tMin)}°
-        </text>
-        {/* Max label */}
-        <text
-          x={padX - 4}
-          y={y(tMax) + 3}
-          textAnchor="end"
-          fontSize="7"
-          fill="rgba(255,255,255,0.4)"
-        >
-          {Math.round(tMax)}°
-        </text>
-      </svg>
+          <defs>
+            <linearGradient id="ws-band" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="rgba(253,164,92,0.18)" />
+              <stop offset="100%" stopColor="rgba(96,190,250,0.18)" />
+            </linearGradient>
+          </defs>
+          <path d={band} fill="url(#ws-band)" />
+          <path d={highLine} fill="none" stroke={HIGH} strokeWidth="2.25" strokeLinecap="round" />
+          <path d={lowLine} fill="none" stroke={LOW} strokeWidth="2.25" strokeLinecap="round" />
+          {daily.map((d, i) => (
+            <g key={d.date}>
+              <circle cx={x(i)} cy={y(highs[i])} r="3.5" fill={HIGH} />
+              <circle cx={x(i)} cy={y(lows[i])} r="3.5" fill={LOW} />
+              <text x={x(i)} y={y(highs[i]) - 9} textAnchor="middle" fontSize="12" fontWeight="600" fill="rgba(255,255,255,0.92)">
+                {highs[i]}°
+              </text>
+              <text x={x(i)} y={y(lows[i]) + 19} textAnchor="middle" fontSize="12" fill="rgba(255,255,255,0.7)">
+                {lows[i]}°
+              </text>
+              <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fontWeight={i === 0 ? 600 : 400} fill={i === 0 ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.6)'}>
+                {i === 0 ? 'Today' : weekdayLabel(d.date)}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
     </Card>
   )
 }

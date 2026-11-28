@@ -1,60 +1,30 @@
 import { render, screen } from '@testing-library/react'
 import { HourlyConditionStrip } from '../HourlyConditionStrip'
-import type { HourlyForecast } from '@/types/weather'
-
-jest.mock('@/lib/weather/wmo-codes', () => ({
-  getWmoInfo: () => ({ label: 'Clear Sky', iconKey: 'clear-day', description: '', isSevere: false }),
-}))
+import { makeHours } from '../__fixtures__/hours'
 
 jest.mock('../WeatherIcon', () => ({
   WeatherIcon: () => <div data-testid="weather-icon" />,
 }))
 
-function makeHours(n: number): HourlyForecast[] {
-  return Array.from({ length: n }, (_, i) => ({
-    time: `2026-05-20T${String(i).padStart(2, '0')}:00`,
-    temperature: 18,
-    wmoCode: 0,
-    precipitationProbability: 0,
-    windSpeed: 10,
-    humidity: 50,
-    pressure: 1013,
-    apparentTemperature: 18,
-    uvIndex: 0,
-    precipitationAmount: 0,
-    windDirection: 0,
-  }))
-}
-
 describe('HourlyConditionStrip', () => {
-  it('returns null when hours.length === 0', () => {
-    const { container } = render(
-      <HourlyConditionStrip hours={makeHours(0)} timezone="UTC" />,
-    )
+  it('renders nothing without hours', () => {
+    const { container } = render(<HourlyConditionStrip hours={[]} unit="C" />)
     expect(container.firstChild).toBeNull()
   })
 
-  it('renders when hours.length < 12 but > 0', () => {
-    const { container } = render(
-      <HourlyConditionStrip hours={makeHours(5)} timezone="UTC" />,
-    )
-    expect(container.firstChild).not.toBeNull()
+  it('shows up to 24 hours', () => {
+    render(<HourlyConditionStrip hours={makeHours(30)} unit="C" />)
+    expect(screen.getAllByTestId('weather-icon')).toHaveLength(24)
   })
 
-  it('renders exactly 12 items when given 12+ hours', () => {
-    render(<HourlyConditionStrip hours={makeHours(12)} timezone="UTC" />)
-    expect(screen.getAllByTestId('weather-icon')).toHaveLength(12)
+  it('labels hours in the city’s local time, starting with Now', () => {
+    render(<HourlyConditionStrip hours={makeHours(4, {}, 22)} unit="C" />)
+    expect(screen.getAllByTestId('hour-label').map((l) => l.textContent)).toEqual(['Now', '11 PM', '12 AM', '1 AM'])
   })
 
-  it('first item label text is "Now"', () => {
-    render(<HourlyConditionStrip hours={makeHours(12)} timezone="UTC" />)
-    const timeLabels = screen.getAllByText('Now')
-    expect(timeLabels).toHaveLength(1)
-  })
-
-  it('condition label shows first word of getWmoInfo().label', () => {
-    render(<HourlyConditionStrip hours={makeHours(12)} timezone="UTC" />)
-    const condLabels = screen.getAllByText('Clear')
-    expect(condLabels).toHaveLength(12)
+  it('shows each hour’s temperature in the chosen unit and its rain chance', () => {
+    render(<HourlyConditionStrip hours={makeHours(1, { temperature: 20, precipitationProbability: 40 })} unit="F" />)
+    expect(screen.getByText('68°')).toBeInTheDocument()
+    expect(screen.getByText('40%')).toBeInTheDocument()
   })
 })

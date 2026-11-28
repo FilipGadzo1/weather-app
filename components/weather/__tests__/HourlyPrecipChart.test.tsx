@@ -1,59 +1,26 @@
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { HourlyPrecipChart } from '../HourlyPrecipChart'
-import type { HourlyForecast } from '@/types/weather'
-
-function makeHour(i: number, precipitationAmount: number): HourlyForecast {
-  const h = String(i).padStart(2, '0')
-  return {
-    time: `2026-05-20T${h}:00`,
-    temperature: 20,
-    wmoCode: 0,
-    precipitationProbability: 0,
-    windSpeed: 10,
-    humidity: 50,
-    pressure: 1013,
-    apparentTemperature: 20,
-    uvIndex: 0,
-    precipitationAmount,
-    windDirection: 0,
-  }
-}
-
-function makeHours(n: number, precip = 1): HourlyForecast[] {
-  return Array.from({ length: n }, (_, i) => makeHour(i, precip))
-}
+import { makeHours } from '../__fixtures__/hours'
 
 describe('HourlyPrecipChart', () => {
-  it('returns null when hours.length < 24', () => {
-    const { container } = render(<HourlyPrecipChart hours={makeHours(10)} />)
+  it('renders nothing with fewer than 24 hours', () => {
+    const { container } = render(<HourlyPrecipChart hours={makeHours(10, { precipitationAmount: 1 })} />)
     expect(container.firstChild).toBeNull()
   })
 
-  it('returns null when all precipitationAmount = 0', () => {
-    const { container } = render(<HourlyPrecipChart hours={makeHours(24, 0)} />)
-    expect(container.firstChild).toBeNull()
-  })
-
-  it('renders when at least one hour has precipitationAmount > 0', () => {
-    const hours = makeHours(24, 0)
-    hours[5] = makeHour(5, 2.5)
-    const { container } = render(<HourlyPrecipChart hours={hours} />)
-    expect(container.firstChild).not.toBeNull()
-  })
-
-  it('renders 24 bar containers', () => {
+  it('renders nothing on a dry day', () => {
     const { container } = render(<HourlyPrecipChart hours={makeHours(24)} />)
-    const bars = container.querySelectorAll('.bg-white\\/10')
-    expect(bars).toHaveLength(24)
+    expect(container.firstChild).toBeNull()
   })
 
-  it('shows "total" text', () => {
-    const { getByText } = render(<HourlyPrecipChart hours={makeHours(24, 1)} />)
-    expect(getByText(/total/)).toBeTruthy()
-  })
-
-  it('shows "Now" label', () => {
-    const { getByText } = render(<HourlyPrecipChart hours={makeHours(24, 1)} />)
-    expect(getByText('Now')).toBeTruthy()
+  it('totals the rain and says when it’s heaviest', () => {
+    render(
+      <HourlyPrecipChart
+        hours={makeHours(24, (i) => ({ precipitationAmount: i === 15 ? 2 : i < 4 ? 0.5 : 0, precipitationProbability: 60 }))}
+      />,
+    )
+    expect(screen.getByText(/4.0 mm total · heaviest at 3 PM/)).toBeInTheDocument()
+    expect(screen.getByTestId('readout')).toHaveTextContent('Now · 0.5 mm · 60% chance')
+    expect(screen.getAllByTestId('bar')).toHaveLength(24)
   })
 })

@@ -1,13 +1,15 @@
 import type { DailyForecast } from '@/types/weather'
+import { cityNow } from './local-time'
 
 export type PressureTrend = 'rising' | 'falling' | 'steady'
 
-export function getPressureTrend(daily: DailyForecast[]): PressureTrend | null {
+export function getPressureTrend(daily: DailyForecast[], timezone = 'UTC', now: Date = new Date()): PressureTrend | null {
   const hours = daily[0]?.hourly ?? []
   if (hours.length < 2) return null
 
-  const now = Date.now()
-  const currentIdx = hours.findIndex(h => new Date(h.time).getTime() >= now)
+  // Hour strings are the city's wall clock; compare against the city's "now".
+  const currentHour = cityNow(timezone, now).slice(0, 13)
+  const currentIdx = hours.findIndex(h => h.time.slice(0, 13) >= currentHour)
   const i = currentIdx === -1 ? hours.length - 1 : currentIdx
 
   const pastIdx = Math.max(0, i - 3)

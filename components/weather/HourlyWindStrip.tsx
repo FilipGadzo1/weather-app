@@ -1,41 +1,45 @@
-import { Card } from '@tessera/ui'
-import type { HourlyForecast } from '@/types/weather'
+'use client'
 
-interface HourlyWindStripProps {
-  hours: HourlyForecast[]
+import type { HourlyForecast } from '@/types/weather'
+import { degreesToCompass } from '@/lib/weather/wind-direction'
+import { hourLabel } from '@/lib/weather/local-time'
+import { HourBars } from './charts/HourBars'
+
+/** Arrow pointing the way the wind BLOWS (a north wind blows south, so it points down). */
+function WindArrow({ from }: { from: number }) {
+  const deg = Number.isFinite(from) ? from : 0
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" role="img" aria-label={`From ${degreesToCompass(deg)}`} style={{ transform: `rotate(${deg + 180}deg)` }}>
+      <path d="M6 1l3.5 9L6 8 2.5 10z" fill="rgba(255,255,255,0.6)" />
+    </svg>
+  )
 }
 
-export function HourlyWindStrip({ hours }: HourlyWindStripProps) {
-  if (hours.length < 12) return null
+function windColor(kmh: number) {
+  if (kmh < 20) return 'rgba(125,211,252,0.75)' // light
+  if (kmh < 40) return 'rgba(56,189,248,0.85)' // breezy
+  if (kmh < 60) return 'rgba(251,191,36,0.85)' // strong
+  return 'rgba(248,113,113,0.9)' // gale
+}
 
-  const slice = hours.slice(0, 12)
-  const validSpeeds = slice.map(h => h.windSpeed).filter(Number.isFinite)
-  const maxWind = Math.max(...validSpeeds, 1)
+export function HourlyWindStrip({ hours }: { hours: HourlyForecast[] }) {
+  if (hours.length < 12) return null
+  const slice = hours.slice(0, 24)
+  const speeds = slice.map((h) => (Number.isFinite(h.windSpeed) ? h.windSpeed : 0))
+  const peak = Math.max(...speeds)
+  const peakAt = speeds.indexOf(peak)
 
   return (
-    <Card className="glass-card block p-4" style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
-      <h2 className="text-white/70 text-sm font-medium uppercase tracking-wider mb-3">
-        Wind Forecast
-      </h2>
-      <div className="grid grid-cols-12 gap-1 mt-3">
-        {slice.map((h, i) => {
-          const speed = Number.isFinite(h.windSpeed) ? h.windSpeed : 0
-          const pct = Math.max(4, (speed / maxWind) * 100)
-          const label = i === 0 ? 'Now' : `+${i}h`
-          return (
-            <div key={i} className="flex flex-col items-center gap-1">
-              <div className="w-full h-16 bg-white/10 rounded-full relative flex items-end overflow-hidden">
-                <div
-                  className="w-full rounded-full bg-gradient-to-t from-sky-400/70 to-sky-300/40"
-                  style={{ height: `${pct}%` }}
-                />
-              </div>
-              <span className="text-white/60 text-xs tabular-nums">{Math.round(Number.isFinite(h.windSpeed) ? h.windSpeed : 0)}</span>
-              <span className="text-white/40 text-xs">{label}</span>
-            </div>
-          )
-        })}
-      </div>
-    </Card>
+    <HourBars
+      title="Wind"
+      hours={slice}
+      value={(h) => h.windSpeed}
+      format={(v, h) => `${Math.round(v)} km/h from ${degreesToCompass(h.windDirection)}`}
+      color={windColor}
+      max={Math.max(peak, 20)}
+      valueEvery={slice.length > 12 ? 3 : 2}
+      below={(h) => <WindArrow from={h.windDirection} />}
+      summary={<>Strongest {Math.round(peak)} km/h{peakAt > 0 ? ` at ${hourLabel(slice[peakAt].time)}` : ' now'}</>}
+    />
   )
 }

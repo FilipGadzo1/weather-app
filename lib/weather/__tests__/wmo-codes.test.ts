@@ -36,4 +36,12 @@ describe('getBackgroundKey', () => {
   it('returns "storm" for thunderstorm code', () => {
     expect(getBackgroundKey(95, true)).toBe('storm')
   })
+  it('treats rain showers (80–82) as rain, not snow', () => {
+    expect(getBackgroundKey(80, true)).toBe('rain')
+    expect(getBackgroundKey(82, false)).toBe('rain')
+  })
+  it('treats snow showers (85, 86) as snow', () => {
+    expect(getBackgroundKey(85, true)).toBe('snow')
+    expect(getBackgroundKey(86, false)).toBe('snow')
+  })
 })

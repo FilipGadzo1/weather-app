@@ -21,14 +21,16 @@ const PHASE_EMOJI: Record<MoonPhaseInfo['phase'], string> = {
 }
 
 function getPhaseLabel(age: number, period: number): MoonPhaseInfo['phase'] {
+  // Each named moment (new, quarters, full) gets about a day either side of it.
   const pct = age / period
-  if (pct < 0.0339) return 'New Moon'
-  if (pct < 0.25)   return 'Waxing Crescent'
-  if (pct < 0.2839) return 'First Quarter'
-  if (pct < 0.5)    return 'Waxing Gibbous'
-  if (pct < 0.5339) return 'Full Moon'
-  if (pct < 0.75)   return 'Waning Gibbous'
-  if (pct < 0.7839) return 'Last Quarter'
+  const w = 0.0339
+  if (pct < w || pct >= 1 - w) return 'New Moon'
+  if (pct < 0.25 - w) return 'Waxing Crescent'
+  if (pct < 0.25 + w) return 'First Quarter'
+  if (pct < 0.5 - w)  return 'Waxing Gibbous'
+  if (pct < 0.5 + w)  return 'Full Moon'
+  if (pct < 0.75 - w) return 'Waning Gibbous'
+  if (pct < 0.75 + w) return 'Last Quarter'
   return 'Waning Crescent'
 }
 

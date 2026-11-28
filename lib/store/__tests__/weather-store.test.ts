@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { useWeatherStore } from '../weather-store'
 import type { GeoLocation } from '@/types/weather'
-import { toDisplayTemp } from '../weather-store'
+import { MAX_SAVED_LOCATIONS, toDisplayTemp } from '../weather-store'
 
 const city = (name: string): GeoLocation => ({
   name, country: 'US', lat: 0, lon: 0,
@@ -57,5 +57,24 @@ describe('toDisplayTemp', () => {
     expect(toDisplayTemp(0, 'F')).toBe(32)
     expect(toDisplayTemp(100, 'F')).toBe(212)
     expect(toDisplayTemp(-40, 'F')).toBe(-40)
+  })
+})
+
+describe('savedLocations', () => {
+  beforeEach(() => {
+    useWeatherStore.setState({ savedLocations: [] })
+  })
+
+  it(`stops at ${MAX_SAVED_LOCATIONS} cities and frees a slot when one is removed`, () => {
+    const { result } = renderHook(() => useWeatherStore())
+    const names = ['A', 'B', 'C', 'D', 'E']
+    names.forEach((n) => act(() => result.current.addSavedLocation(city(n))))
+    act(() => result.current.addSavedLocation(city('F')))
+    expect(result.current.savedLocations).toHaveLength(MAX_SAVED_LOCATIONS)
+    expect(result.current.isSaved('F', 'US')).toBe(false)
+
+    act(() => result.current.removeSavedLocation('A', 'US'))
+    act(() => result.current.addSavedLocation(city('F')))
+    expect(result.current.isSaved('F', 'US')).toBe(true)
   })
 })

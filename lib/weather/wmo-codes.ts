@@ -39,7 +39,8 @@ export function isSevereWmo(code: number): boolean {
 
 export function getBackgroundKey(code: number, isDay: boolean): string {
   if (code >= 95) return 'storm'
-  if (code >= 71) return 'snow'
+  // Snow is 71–77 and the 85/86 snow showers; 80–82 are RAIN showers.
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow'
   if (code >= 51) return 'rain'
   if (code >= 45) return 'fog'
   if (code >= 2)  return 'cloudy'

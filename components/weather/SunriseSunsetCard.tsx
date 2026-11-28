@@ -2,40 +2,27 @@
 
 import { useState, useEffect } from 'react'
 import { Card } from '@tessera/ui'
+import { Sunrise, Sunset } from 'lucide-react'
 import type { DailyForecast } from '@/types/weather'
+import { cityNow, clockLabel, minutesBetween } from '@/lib/weather/local-time'
 
 interface SunriseSunsetCardProps {
   daily: DailyForecast[]
   timezone: string
 }
 
-function getSunFraction(sunriseISO: string, sunsetISO: string): number | null {
+/** How far the sun is through the city's day (0 = sunrise, 1 = sunset), on the city's clock. */
+function getSunFraction(sunriseISO: string, sunsetISO: string, timezone: string): number | null {
   if (!sunriseISO || !sunsetISO) return null
-  const now = Date.now()
-  const rise = new Date(sunriseISO).getTime()
-  const set  = new Date(sunsetISO).getTime()
-  if (!Number.isFinite(rise) || !Number.isFinite(set) || set <= rise) return null
-  if (now <= rise) return 0
-  if (now >= set)  return 1
-  return (now - rise) / (set - rise)
-}
-
-function formatTime(iso: string, timezone: string): string {
-  if (!iso) return '--:--'
-  try {
-    return new Date(iso).toLocaleTimeString('en-US', {
-      hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timezone,
-    })
-  } catch {
-    return iso.slice(11, 16) || '--:--'
-  }
+  const length = minutesBetween(sunriseISO, sunsetISO)
+  if (!Number.isFinite(length) || length <= 0) return null
+  const sinceRise = minutesBetween(sunriseISO, cityNow(timezone))
+  return Math.min(1, Math.max(0, sinceRise / length))
 }
 
 function dayLength(sunriseISO: string, sunsetISO: string): string {
-  const rise = new Date(sunriseISO).getTime()
-  const set  = new Date(sunsetISO).getTime()
-  if (!Number.isFinite(rise) || !Number.isFinite(set) || set <= rise) return '—'
-  const diffMin = Math.round((set - rise) / 60000)
+  const diffMin = minutesBetween(sunriseISO, sunsetISO)
+  if (!Number.isFinite(diffMin) || diffMin <= 0) return '—'
   return `${Math.floor(diffMin / 60)}h ${diffMin % 60}m`
 }
 
@@ -45,8 +32,8 @@ export function SunriseSunsetCard({ daily, timezone }: SunriseSunsetCardProps) {
   useEffect(() => {
     if (daily.length === 0 || !daily[0]) return
     const { sunrise, sunset } = daily[0]
-    setT(getSunFraction(sunrise, sunset))
-  }, [daily])
+    setT(getSunFraction(sunrise, sunset, timezone))
+  }, [daily, timezone])
 
   if (daily.length === 0 || !daily[0]) return null
 
@@ -79,12 +66,12 @@ export function SunriseSunsetCard({ daily, timezone }: SunriseSunsetCardProps) {
         />
         <line x1="10" y1="100" x2="190" y2="100" stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
         {t !== null && <circle cx={cx} cy={cy} r="6" fill="#fbbf24" />}
-        <text x="100" y="14" textAnchor="middle" fill="rgba(255,255,255,0.3)" fontSize="9">Noon</text>
+        <text x="100" y="14" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="10">Midday</text>
       </svg>
       <div className="grid grid-cols-3 mt-3 text-center">
         <div>
-          <span className="text-xl">🌅</span>
-          <p className="text-white/80 text-sm mt-1 font-semibold" style={{ fontFamily: 'var(--font-outfit)' }}>{formatTime(sunrise, timezone)}</p>
+          <Sunrise className="mx-auto size-5 text-amber-300" aria-hidden="true" />
+          <p className="text-white/80 text-sm mt-1 font-semibold" style={{ fontFamily: 'var(--font-outfit)' }}>{clockLabel(sunrise)}</p>
           <p className="text-white/50 text-xs">Sunrise</p>
         </div>
         <div>
@@ -92,8 +79,8 @@ export function SunriseSunsetCard({ daily, timezone }: SunriseSunsetCardProps) {
           <p className="text-white/50 text-xs">Daylight</p>
         </div>
         <div>
-          <span className="text-xl">🌇</span>
-          <p className="text-white/80 text-sm mt-1 font-semibold" style={{ fontFamily: 'var(--font-outfit)' }}>{formatTime(sunset, timezone)}</p>
+          <Sunset className="mx-auto size-5 text-orange-300" aria-hidden="true" />
+          <p className="text-white/80 text-sm mt-1 font-semibold" style={{ fontFamily: 'var(--font-outfit)' }}>{clockLabel(sunset)}</p>
           <p className="text-white/50 text-xs">Sunset</p>
         </div>
       </div>

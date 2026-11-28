@@ -1,13 +1,14 @@
 'use client'
 
 import { useState } from 'react'
+import { AnimatePresence } from 'framer-motion'
+import { Stagger, StaggerItem } from '@/components/motion/Stagger'
 import type { ReactNode } from 'react'
 import { useWeatherStore } from '@/lib/store/weather-store'
 import { WeatherCard } from '@/components/weather/WeatherCard'
 import { ForecastStrip } from '@/components/weather/ForecastStrip'
 import { HourlyChart } from '@/components/weather/HourlyChart'
 import { ExtendedStatsCard } from '@/components/weather/ExtendedStatsCard'
-import { PrecipitationBarChart } from '@/components/weather/PrecipitationBarChart'
 import { WeekSparkline } from '@/components/weather/WeekSparkline'
 import { SunriseSunsetCard } from '@/components/weather/SunriseSunsetCard'
 import { HourlyWindStrip } from '@/components/weather/HourlyWindStrip'
@@ -33,7 +34,6 @@ export function WeatherDisplay({ weatherData, backgroundKey, insights }: {
   const { temperatureUnit } = useWeatherStore()
   const [activeTab, setActiveTab] = useState<TabKey>('today')
   const next24 = getNext24Hours(weatherData)
-  const isNight = !weatherData.current.isDay
 
   return (
     <>
@@ -48,47 +48,51 @@ export function WeatherDisplay({ weatherData, backgroundKey, insights }: {
 
       <TabBar active={activeTab} onChange={setActiveTab} />
 
-      {activeTab === 'today' && (
-        <div className="space-y-4">
-          <HourlyChart hours={next24} unit={temperatureUnit} />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <HourlyWindStrip hours={next24} />
-            <HourlyConditionStrip hours={next24} timezone={weatherData.timezone} />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <HourlyHumidityChart hours={next24} />
-            <HourlyUvChart hours={next24} />
-          </div>
-          <HourlyPrecipChart hours={next24} />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <WeatherSummaryCard weather={weatherData.current} daily={weatherData.daily} unit={temperatureUnit} />
-            <BestTimeCard hours={next24} />
-          </div>
-        </div>
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        {activeTab === 'today' && (
+          <Stagger key="today" className="space-y-4">
+            {/* Plain-language answers first, detail after */}
+            <StaggerItem className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <WeatherSummaryCard weather={weatherData.current} daily={weatherData.daily} unit={temperatureUnit} />
+              <BestTimeCard hours={next24} />
+            </StaggerItem>
+            <StaggerItem><HourlyChart hours={next24} unit={temperatureUnit} /></StaggerItem>
+            <StaggerItem><HourlyConditionStrip hours={next24} unit={temperatureUnit} /></StaggerItem>
+            <StaggerItem><HourlyPrecipChart hours={next24} /></StaggerItem>
+            <StaggerItem className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <HourlyWindStrip hours={next24} />
+              <HourlyHumidityChart hours={next24} />
+            </StaggerItem>
+            <StaggerItem><HourlyUvChart hours={next24} /></StaggerItem>
+          </Stagger>
+        )}
 
-      {activeTab === 'week' && (
-        <div className="space-y-4">
-          <WeekSparkline daily={weatherData.daily} unit={temperatureUnit} />
-          <ForecastStrip daily={weatherData.daily} unit={temperatureUnit} />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <SunriseSunsetCard daily={weatherData.daily} timezone={weatherData.timezone} />
-            <PrecipitationBarChart daily={weatherData.daily} timezone={weatherData.timezone} />
-          </div>
-          <TomorrowCard daily={weatherData.daily} unit={temperatureUnit} timezone={weatherData.timezone} />
-        </div>
-      )}
+        {activeTab === 'week' && (
+          <Stagger key="week" className="space-y-4">
+            <StaggerItem><ForecastStrip daily={weatherData.daily} unit={temperatureUnit} /></StaggerItem>
+            <StaggerItem><WeekSparkline daily={weatherData.daily} unit={temperatureUnit} /></StaggerItem>
+            <StaggerItem className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <TomorrowCard daily={weatherData.daily} unit={temperatureUnit} />
+              <SunriseSunsetCard daily={weatherData.daily} timezone={weatherData.timezone} />
+            </StaggerItem>
+          </Stagger>
+        )}
 
-      {activeTab === 'atmosphere' && (
-        <ExtendedStatsCard weather={weatherData.current} unit={temperatureUnit} daily={weatherData.daily} />
-      )}
+        {activeTab === 'atmosphere' && (
+          <Stagger key="atmosphere">
+            <StaggerItem>
+              <ExtendedStatsCard weather={weatherData.current} unit={temperatureUnit} daily={weatherData.daily} timezone={weatherData.timezone} />
+            </StaggerItem>
+          </Stagger>
+        )}
 
-      {activeTab === 'insights' && (
-        <div className="space-y-4">
-          <MoonPhaseCard />
-          {insights}
-        </div>
-      )}
+        {activeTab === 'insights' && (
+          <Stagger key="insights" className="space-y-4">
+            <StaggerItem><MoonPhaseCard /></StaggerItem>
+            <StaggerItem>{insights}</StaggerItem>
+          </Stagger>
+        )}
+      </AnimatePresence>
 
       <MobileNav active={activeTab} onChange={setActiveTab} />
     </>

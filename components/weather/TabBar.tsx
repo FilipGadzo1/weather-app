@@ -1,5 +1,6 @@
 'use client'
 
+import { motion } from 'framer-motion'
 import { Tabs, TabsList, TabsTab } from '@tessera/ui'
 
 export type TabKey = 'today' | 'week' | 'atmosphere' | 'insights'
@@ -32,9 +33,18 @@ export function TabBar({ active, onChange }: TabBarProps) {
           <TabsTab
             key={key}
             value={key}
-            className="h-auto rounded-lg border border-transparent px-3 py-2 text-white/45 transition-all duration-150 data-active:border-white/18 data-active:bg-white/14 data-active:text-white/95 data-active:shadow-[0_2px_8px_rgba(0,0,0,0.25)]"
+            className="relative h-auto rounded-lg border border-transparent px-3 py-2 text-white/45 transition-colors duration-200 hover:text-white/75 data-active:border-transparent data-active:bg-transparent data-active:text-white/95 data-active:shadow-none"
           >
-            {label}
+            {/* One shared pill that glides between tabs */}
+            {active === key && (
+              <motion.span
+                layoutId="tabbar-pill"
+                aria-hidden="true"
+                className="absolute inset-0 rounded-lg border border-white/18 bg-white/14 shadow-[0_2px_8px_rgba(0,0,0,0.25)]"
+                transition={{ type: 'spring', bounce: 0.22, duration: 0.5 }}
+              />
+            )}
+            <span className="relative">{label}</span>
           </TabsTab>
         ))}
       </TabsList>

@@ -1,4 +1,5 @@
 import type { HourlyForecast } from '@/types/weather'
+import { hourLabel } from './local-time'
 
 export interface BestWindow {
   startHour: number
@@ -12,6 +13,8 @@ function scoreHour(h: HourlyForecast): number {
     return 50  // neutral score for missing data
   }
   let s = 100
+  // Outside in the dark is rarely the answer; prefer daylight whenever there is any.
+  if (h.isDay === false) s -= 45
   if (h.temperature < 0)        s -= 40
   else if (h.temperature < 8)   s -= 20
   else if (h.temperature < 12)  s -= 10
@@ -30,10 +33,9 @@ function buildLabel(hours: HourlyForecast[], startIdx: number): string {
   const iso = hours[startIdx].time
   const h = parseInt(iso.slice(11, 13), 10)
   if (!Number.isFinite(h)) return 'Soon'
-  if (h === 0)  return 'Around 12am'
-  if (h < 12)  return `Around ${h}am`
   if (h === 12) return 'Around noon'
-  return `Around ${h - 12}pm`
+  if (h === 0) return 'Around midnight'
+  return `Around ${hourLabel(iso)}`
 }
 
 function buildReason(h: HourlyForecast): string {
@@ -53,7 +55,12 @@ export function findBestWindow(hours: HourlyForecast[]): BestWindow | null {
   const scores = hours.map(scoreHour)
   let bestScore = -1
   let bestIdx = 0
+  // While any daylight is left in the window, only daylight counts: "go out at midnight"
+  // is not a useful answer. (Hours without isDay are treated as daylight.)
+  const lit = (i: number) => hours[i].isDay !== false && hours[i + 1].isDay !== false
+  const anyDaylight = hours.slice(0, -1).some((_, i) => lit(i))
   for (let i = 0; i < scores.length - 1; i++) {
+    if (anyDaylight && !lit(i)) continue
     const windowScore = (scores[i] + scores[i + 1]) / 2
     if (windowScore > bestScore) {
       bestScore = windowScore
